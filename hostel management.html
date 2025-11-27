@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Management System - Roniel Nyke</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        #login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100vw; 
+            height: 100vh;
+            z-index: 1000; 
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+        }
+
+        .login-box {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 300px;
+            max-width: 90%; 
+            text-align: center;
+        }
+
+        .login-box h2 {
+            margin-bottom: 30px;
+            color: #34495e;
+        }
+
+        .login-box input[type="text"],
+        .login-box input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; 
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background-color: #1abc9c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .login-box button:hover {
+            background-color: #16a085;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        #main-system {
+            display: none; 
+            display: flex; 
+        }
+        
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background-color: #2c3e50;
+            color: white;
+            position: fixed;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1abc9c;
+        }
+
+        .sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .sidebar ul li a {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: white;
+            border-left: 5px solid transparent;
+            transition: background-color 0.3s, border-left-color 0.3s;
+            cursor: pointer;
+        }
+
+        .sidebar ul li a:hover,
+        .sidebar ul li a.active {
+            background-color: #34495e;
+            border-left-color: #1abc9c;
+        }
+
+        .content {
+            flex-grow: 1; 
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+        }
+
+        .content h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #1abc9c;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .page-section {
+            display: none; 
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            min-height: 400px;
+        }
+
+        #dashboard {
+            display: block; 
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #1abc9c;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-card h4 {
+            margin: 0 0 10px 0;
+            color: #34495e;
+            font-size: 1.1em;
+        }
+
+        .summary-card p {
+            font-size: 2em;
+            font-weight: bold;
+            color: #16a085;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: #f7f7f7;
+        }
+        
+        .form-group input.editable {
+            background-color: white;
+            border-color: #1abc9c;
+        }
+
+        .action-buttons button {
+            padding: 10px 20px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        #edit-btn { background-color: #2980b9; color: white; }
+        #save-btn { background-color: #27ae60; color: white; display: none; }
+        #cancel-btn { background-color: #e74c3c; color: white; display: none; margin-left: 10px; }
+        #save-credentials-btn { background-color: #8e44ad; color: white; }
+        
+        #settings-message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-container input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: #34495e;
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .status-full { background-color: #e74c3c; } 
+        .status-available { background-color: #27ae60; } 
+        .status-pending { background-color: #f39c12; }
+        .status-paid { background-color: #2ecc71; } 
+        .status-due { background-color: #e67e22; }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static; 
+            }
+            .content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            #main-system {
+                flex-direction: column; 
+            }
+        }
+         
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f7f6;
+        color: #333;
+        /* Added for smoother transitions */
+        transition: background-color 0.5s ease; 
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInSlide {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { transform: translateX(-250px); }
+        to { transform: translateX(0); }
+    }
+
+    #login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed; 
+        top: 0;
+        left: 0;
+        width: 100vw; 
+        height: 100vh;
+        z-index: 1000; 
+        background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+    }
+
+    .login-box {
+        background: #fff;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); 
+        width: 300px;
+        max-width: 90%; 
+        text-align: center;
+        /* Apply Login Animation */
+        animation: fadeInDown 0.7s ease-out;
+    }
+
+    .login-box h2 {
+        margin-bottom: 30px;
+        color: #34495e;
+    }
+
+    .login-box input[type="text"],
+    .login-box input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box; 
+        transition: border-color 0.3s; /* Input focus transition */
+    }
+    
+    .login-box input:focus {
+        border-color: #1abc9c;
+    }
+
+    .login-box button {
+        width: 100%;
+        padding: 12px;
+        background-color: #1abc9c;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s, transform 0.1s; /* Button feedback */
+    }
+
+    .login-box button:hover {
+        background-color: #16a085;
+    }
+    
+    .login-box button:active {
+        transform: scale(0.98); /* Press effect */
+    }
+
+    .error-message {
+        color: #e74c3c;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    #main-system {
+        display: none; 
+        display: flex; 
+    }
+    
+    .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background-color: #2c3e50;
+        color: white;
+        position: fixed;
+        padding-top: 20px;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar h3 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #1abc9c;
+    }
+
+    .sidebar ul {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .sidebar ul li a {
+        display: block;
+        padding: 15px 20px;
+        text-decoration: none;
+        color: white;
+        border-left: 5px solid transparent;
+        transition: background-color 0.3s, border-left-color 0.3s, padding-left 0.2s; /* Hover transition */
+        cursor: pointer;
+    }
+
+    .sidebar ul li a:hover {
+        background-color: #34495e;
+        border-left-color: #1abc9c;
+        padding-left: 25px; /* Slight hover effect */
+    }
+    
+    .sidebar ul li a.active {
+        background-color: #34495e;
+        border-left-color: #1abc9c;
+    }
+
+    .content {
+        flex-grow: 1; 
+        margin-left: 250px;
+        padding: 40px;
+        width: calc(100% - 250px);
+    }
+
+    .content h1 {
+        color: #2c3e50;
+        border-bottom: 3px solid #1abc9c;
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+    }
+
+    .page-section {
+        display: none; 
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        min-height: 400px;
+    }
+    
+    #dashboard {
+        /* This is controlled by JS on load/login */
+        display: block; 
+    }
+    
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .summary-card {
+        background: #ecf0f1;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 5px solid #1abc9c;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease; /* Hover transition */
+    }
+    
+    .summary-card:hover {
+        transform: translateY(-5px); /* Lift effect */
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .form-group label { display: block; margin-top: 15px; font-weight: bold; color: #34495e; }
+    .form-group input { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background-color: #f7f7f7; }
+    .form-group input.editable { background-color: white; border-color: #1abc9c; }
+    .action-buttons button { padding: 10px 20px; margin-top: 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; transition: background-color 0.3s, transform 0.1s; }
+    .action-buttons button:active { transform: scale(0.98); }
+    #edit-btn { background-color: #2980b9; color: white; }
+    #save-btn { background-color: #27ae60; color: white; display: none; }
+    #cancel-btn { background-color: #e74c3c; color: white; display: none; margin-left: 10px; }
+    #save-credentials-btn { background-color: #8e44ad; color: white; }
+    #settings-message { margin-top: 20px; padding: 10px; border-radius: 4px; font-weight: bold; display: none; }
+    
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .data-table th, .data-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+    .data-table th { background-color: #34495e; color: white; }
+    .data-table tr:hover { background-color: #e8f8f7 !important; transition: background-color 0.2s; }
+    .status-badge { display: inline-block; padding: 4px 8px; border-radius: 5px; font-size: 0.8em; font-weight: bold; color: white; }
+    .status-full { background-color: #e74c3c; } .status-available { background-color: #27ae60; } .status-pending { background-color: #f39c12; }
+    
+    @media (max-width: 768px) {
+        .sidebar { 
+            width: 100%; 
+            height: auto; 
+            position: static; 
+            animation: none !important; /* Disable slide-in animation on mobile */
+        }
+        .content { 
+            margin-left: 0; 
+            width: 100%; 
+            padding: 20px; 
+        }
+        #main-system { 
+            flex-direction: column; 
+        }
+    }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-container">
+        <div class="login-box">
+            <h2>Hostel Management Login</h2>
+            <p>Owner: Roniel Nyke Gonzales</p>
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="handleLogin()">Login</button>
+            <div class="error-message" id="login-error"></div>
+        </div>
+    </div>
+
+    <div id="main-system">
+        
+        <div class="sidebar">
+            <h3>Roniel Management System</h3>
+            <ul>
+                <li><a data-page="dashboard" class="active">Dashboard 🏠</a></li>
+                <li><a data-page="self-management">Self Management 👤</a></li>
+                <li><a data-page="room">Room Monitoring 🛏️</a></li>
+                <li><a data-page="student">Student Monitoring 🧑‍🎓</a></li>
+                <li><a data-page="payment">Payment Monitoring 💵</a></li>
+                <li><a data-page="attendance">Attendance Monitoring ✍️</a></li>
+                <li><a data-page="settings">Settings ⚙️</a></li>
+                <li><a data-page="report">Reports 📊</a></li>
+                <li><a data-page="logout" onclick="handleLogout()">Logout 🚪</a></li>
+            </ul>
+             <div class="owner-info">
+                <p>System Owner:</p>
+                <p><strong>Roniel Nyke Gonzales</strong></p>
+            </div>
+        </div>
+        
+        <div class="content">
+            
+            <div id="dashboard" class="page-section">
+                <h1>Dashboard 🏠</h1>
+                <p>Welcome, <span id="display-owner-name">Roniel Nyke Gonzales</span>! Here is your quick overview.</p>
+                
+                <div class="dashboard-grid">
+                    <div class="summary-card">
+                        <h4>Total Students</h4>
+                        <p>45</p>
+                    </div>
+                    <div class="summary-card" style="border-left-color: #f39c12;">
+                        <h4>Available Rooms</h4>
+                        <p>4 / 20</p>
+                    </div>
+                    <div class="summary-card" style="border-left-color: #e74c3c;">
+                        <h4>Pending Payments</h4>
+                        <p>3</p>
+                    </div>
+                    <div class="summary-card" style="border-left-color: #3498db;">
+                        <h4>Occupancy Rate</h4>
+                        <p>80%</p>
+                    </div>
+                </div>
+                
+                <h2>Upcoming Tasks</h2>
+                <ul style="list-style: square; margin-left: 20px;">
+                    <li>Review application for Room 104.</li>
+                    <li>Follow up on **HOS003** payment due.</li>
+                </ul>
+            </div>
+
+            <div id="self-management" class="page-section">
+                <h1>Self Management 👤</h1>
+                <p>Manage your administrative profile and contact details.</p>
+
+                <div class="form-group">
+                    <label for="profile-name">Full Name</label>
+                    <input type="text" id="profile-name" value="Roniel Nyke Gonzales" data-original-value="Roniel Nyke Gonzales" disabled>
+                    
+                    <label for="profile-username">Username</label>
+                    <input type="text" id="profile-username" value="ronielnyke" data-original-value="ronielnyke" disabled>
+                    
+                    <label for="profile-role">Role</label>
+                    <input type="text" id="profile-role" value="System Administrator / Owner" data-original-value="System Administrator / Owner" disabled>
+                    
+                    <label for="profile-contact">Contact Number</label>
+                    <input type="text" id="profile-contact" value="0977-06-72770" data-original-value="09XX-XXX-XXXX" disabled>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="edit-btn" onclick="toggleEditMode()">Edit Profile</button>
+                    <button id="save-btn" onclick="saveProfileData()">Save Changes</button>
+                    <button id="cancel-btn" onclick="cancelEditMode()">Cancel</button>
+                </div>
+            </div>
+            
+            <div id="room" class="page-section">
+                <h1>Room Monitoring 🛏️</h1>
+                <p>Detailed view of room capacity and current occupation status.</p>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Room No.</th><th>Type</th><th>Capacity</th><th>Occupants</th><th>Status</th><th>Monthly Fee</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>101</td><td>Double</td><td>2</td><td>2</td><td><span class="status-badge status-full">FULL</span></td><td>₱ 3,500</td></tr>
+                        <tr><td>102</td><td>Quad</td><td>4</td><td>3</td><td><span class="status-badge status-available">AVAILABLE (1)</span></td><td>₱ 3,000</td></tr>
+                        <tr><td>103</td><td>Double</td><td>2</td><td>0</td><td><span class="status-badge status-available">EMPTY</span></td><td>₱ 3,500</td></tr>
+                        <tr><td>104</td><td>Single</td><td>1</td><td>0</td><td><span class="status-badge status-pending">PENDING APPLICANT</span></td><td>₱ 5,000</td></tr>
+                        <tr><td>201</td><td>Quad</td><td>4</td><td>4</td><td><span class="status-badge status-full">FULL</span></td><td>₱ 3,000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="student" class="page-section">
+                <h1>Student Monitoring 🧑‍🎓</h1>
+                <p>Searchable directory of all current hostel residents.</p>
+                
+                <div class="search-container">
+                    <input type="text" id="student-search-input" onkeyup="filterStudentTable()" placeholder="Search by Name, ID, or Room...">
+                </div>
+
+                <table class="data-table" id="student-table">
+                    <thead>
+                        <tr>
+                            <th>ID No.</th>
+                            <th>Full Name</th>
+                            <th>Course/Year</th>
+                            <th>Room No.</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="student-row"><td>HOS001</td><td>Maria S. Dela Cruz</td><td>BSIT 2nd Year</td><td>101</td><td>Active</td></tr>
+                        <tr class="student-row"><td>HOS002</td><td>John A. Santos</td><td>BSEE 4th Year</td><td>202</td><td>Active</td></tr>
+                        <tr class="student-row"><td>HOS003</td><td>Eliza M. Perez</td><td>BSED 1st Year</td><td>102</td><td>Active</td></tr>
+                        <tr class="student-row"><td>HOS004</td><td>Ken D. Reyes</td><td>BSMA 3rd Year</td><td>201</td><td>Active</td></tr>
+                        <tr class="student-row"><td>HOS005</td><td>Roniel N. Gonzales Jr.</td><td>BSIT 1st Year</td><td>202</td><td>Active</td></tr>
+                        <tr class="student-row"><td>HOS006</td><td>Sarah B. Lim</td><td>BSTM 2nd Year</td><td>102</td><td>Active</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="payment" class="page-section">
+                <h1>Payment Monitoring 💵</h1>
+                <p>Overview of monthly payment status for the current period (October 2025).</p>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Student ID</th><th>Room Fee</th><th>Date Due</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>HOS001</td><td>₱ 3,500</td><td>Oct 5</td><td><span class="status-badge status-paid">PAID (Oct 3)</span></td></tr>
+                        <tr><td>HOS002</td><td>₱ 3,000</td><td>Oct 5</td><td><span class="status-badge status-paid">PAID (Oct 4)</span></td></tr>
+                        <tr><td>HOS003</td><td>₱ 3,000</td><td>Oct 5</td><td><span class="status-badge status-due">OVERDUE</span></td></tr>
+                        <tr><td>HOS004</td><td>₱ 3,000</td><td>Oct 5</td><td><span class="status-badge status-due">OVERDUE</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="attendance" class="page-section">
+                <h1>Attendance Monitoring ✍️</h1>
+                <p>Log of recent check-in/out activities.</p>
+                <ul style="list-style:disc; margin-left: 20px;">
+                    <li>Oct 30, 10:00 PM: HOS001 (Maria) - **Checked In**</li>
+                    <li>Oct 30, 07:30 PM: HOS004 (Ken) - **Checked Out**</li>
+                </ul>
+                <p style="margin-top: 20px; font-weight: bold;">Last Attendance Check: October 30, 2025, 10:30 PM</p>
+            </div>
+            
+            <div id="settings" class="page-section">
+                <h1>Settings ⚙️</h1>
+                <p>Manage system credentials and default configurations.</p>
+                
+                <h2>Update Credentials</h2>
+                <div id="settings-message" style="background-color: #e8f5e9; color: #388e3c; border: 1px solid #c8e6c9;"></div>
+                
+                <div class="form-group">
+                    <label for="current-username">Current Username (Current: <span id="current-username-display">ronielnyke</span>)</label>
+                    <input type="text" id="current-username" placeholder="Enter current username">
+                    
+                    <label for="new-username">New Username</label>
+                    <input type="text" id="new-username" placeholder="Enter new username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="current-password">Current Password</label>
+                    <input type="password" id="current-password" placeholder="Enter current password">
+                    
+                    <label for="new-password">New Password</label>
+                    <input type="password" id="new-password" placeholder="Enter new password">
+                    
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input type="password" id="confirm-password" placeholder="Confirm new password">
+                </div>
+
+                <div class="action-buttons">
+                    <button id="save-credentials-btn" onclick="saveCredentials()">Save Change</button>
+                    <p style="margin-top: 10px; color: #7f8c8d;">Note: You will be automatically logged out after a successful change.</p>
+                </div>
+                
+                <h2 style="margin-top: 40px;">System Defaults</h2>
+                <div class="form-group">
+                    <label>Default Monthly Due Date</label>
+                    <input type="text" value="5th of Every Month" disabled>
+                    <label>Maximum Room Capacity</label>
+                    <input type="text" value="4 per room (Max)" disabled>
+                </div>
+            </div>
+
+            <div id="report" class="page-section">
+                <h1>Reports 📊</h1>
+                <p>Generate key Hostel performance metrics.</p>
+                <div class="dashboard-grid">
+                    <div class="summary-card"><h4>Occupancy Trend (Q3)</h4><p>90% Average</p></div>
+                    <div class="summary-card" style="border-left-color: #27ae60;"><h4>Collection Rate (Monthly)</h4><p>94%</p></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- System Credentials & State (Now using variables for dynamic update) ---
+        let OWNER_NAME = "Roniel Nyke Gonzales";
+        let CURRENT_USERNAME = "ronielnyke";
+        let CURRENT_PASSWORD = "12345";
+        let isEditing = false;
+        
+        // --- DOM Elements ---
+        const loginContainer = document.getElementById('login-container');
+        const mainSystem = document.getElementById('main-system');
+        const loginError = document.getElementById('login-error');
+        const navLinks = document.querySelectorAll('.sidebar ul li a');
+        const pageSections = document.querySelectorAll('.page-section');
+        const displayOwnerName = document.getElementById('display-owner-name');
+
+        // Self Management Elements
+        const profileInputs = document.querySelectorAll('#self-management .form-group input');
+        const editBtn = document.getElementById('edit-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+
+        /* --- FIX: Initial State Logic (Ensure Main System is hidden on load) --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            mainSystem.style.display = 'none';
+            loginContainer.style.display = 'flex';
+        });
+
+        /* --- Core System Functions --- */
+
+        function handleLogin() {
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+
+            if (usernameInput === CURRENT_USERNAME && passwordInput === CURRENT_PASSWORD) {
+                loginContainer.style.display = 'none'; 
+                mainSystem.style.display = 'flex'; 
+                loginError.textContent = ''; 
+                showPage('dashboard');
+                // Update username display on the settings page
+                document.getElementById('current-username-display').textContent = CURRENT_USERNAME;
+            } else {
+                loginError.textContent = '❌ Invalid Username or Password.';
+            }
+        }
+        
+        function handleLogout() {
+            if (confirm("Are you sure you want to log out?")) {
+                mainSystem.style.display = 'none'; 
+                loginContainer.style.display = 'flex'; 
+                document.getElementById('username').value = ''; 
+                document.getElementById('password').value = '';
+                loginError.textContent = ''; 
+            }
+        }
+        
+        function showPage(pageId) {
+            // Hide all content sections
+            pageSections.forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Show the requested section
+            const targetSection = document.getElementById(pageId);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+            }
+
+            // Update active link state
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === pageId) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        /* --- Self Management Edit Functions --- */
+
+        function toggleEditMode() {
+            isEditing = true;
+            profileInputs.forEach(input => {
+                // Allows editing everything EXCEPT the profile-username for simplicity/security simulation
+                if (input.id !== 'profile-username') {
+                    input.disabled = false;
+                    input.classList.add('editable');
+                }
+            });
+
+            editBtn.style.display = 'none';
+            saveBtn.style.display = 'inline-block';
+            cancelBtn.style.display = 'inline-block';
+        }
+        
+        function saveProfileData() {
+            const newName = document.getElementById('profile-name').value;
+            const newContact = document.getElementById('profile-contact').value;
+            const newRole = document.getElementById('profile-role').value;
+
+            // Update state and display
+            OWNER_NAME = newName;
+            displayOwnerName.textContent = newName;
+            
+            // Update data-original-value for next cancel
+            document.getElementById('profile-name').setAttribute('data-original-value', newName);
+            document.getElementById('profile-contact').setAttribute('data-original-value', newContact);
+            document.getElementById('profile-role').setAttribute('data-original-value', newRole);
+            
+            alert('Profile saved successfully!');
+            exitEditMode();
+        }
+
+        function cancelEditMode() {
+            profileInputs.forEach(input => {
+                input.value = input.getAttribute('data-original-value');
+            });
+            alert('Changes discarded.');
+            exitEditMode();
+        }
+        
+        function exitEditMode() {
+             isEditing = false;
+            profileInputs.forEach(input => {
+                input.disabled = true;
+                input.classList.remove('editable');
+            });
+            
+            editBtn.style.display = 'inline-block';
+            saveBtn.style.display = 'none';
+            cancelBtn.style.display = 'none';
+        }
+
+        /* --- Settings Credential Update Function (NEW) --- */
+        function saveCredentials() {
+            const oldU = document.getElementById('current-username').value;
+            const newU = document.getElementById('new-username').value;
+            const oldP = document.getElementById('current-password').value;
+            const newP = document.getElementById('new-password').value;
+            const confirmP = document.getElementById('confirm-password').value;
+            const msgArea = document.getElementById('settings-message');
+            
+            msgArea.style.display = 'none';
+            
+            // 1. Validate Old Credentials
+            if (oldU !== CURRENT_USERNAME || oldP !== CURRENT_PASSWORD) {
+                msgArea.textContent = '❌ Error: Current Username or Current Password is incorrect.';
+                msgArea.style.backgroundColor = '#fbecec';
+                msgArea.style.color = '#c0392b';
+                msgArea.style.display = 'block';
+                return;
+            }
+
+            // 2. Validate New Password Confirmation
+            if (newP !== confirmP) {
+                msgArea.textContent = '❌ Error: New Password and Confirm Password do not match.';
+                msgArea.style.backgroundColor = '#fbecec';
+                msgArea.style.color = '#c0392b';
+                msgArea.style.display = 'block';
+                return;
+            }
+
+            // 3. Update Credentials (Simulated)
+            let credentialsUpdated = false;
+            
+            if (newU && newU !== CURRENT_USERNAME) {
+                CURRENT_USERNAME = newU;
+                credentialsUpdated = true;
+            }
+
+            if (newP) { // New password can be the same, but if entered, it is updated
+                CURRENT_PASSWORD = newP;
+                credentialsUpdated = true;
+            }
+
+            if (credentialsUpdated) {
+                msgArea.textContent = '✅ Success! Credentials updated. Please log in with your new details.';
+                msgArea.style.backgroundColor = '#e8f5e9';
+                msgArea.style.color = '#388e3c';
+                msgArea.style.display = 'block';
+                
+                // Reset form fields
+                document.getElementById('current-username').value = '';
+                document.getElementById('new-username').value = '';
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+                document.getElementById('confirm-password').value = '';
+
+                // Log out user
+                setTimeout(handleLogout, 2000); 
+
+            } else {
+                 msgArea.textContent = 'ℹ️ No changes made.';
+                 msgArea.style.backgroundColor = '#fef7e6';
+                 msgArea.style.color = '#e67e22';
+                 msgArea.style.display = 'block';
+            }
+        }
+        
+        /* --- Student Table Filter Function --- */
+        function filterStudentTable() {
+            const input = document.getElementById('student-search-input');
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById('student-table');
+            const rows = table.getElementsByClassName('student-row');
+
+            for (let i = 0; i < rows.length; i++) {
+                let displayRow = false;
+                const cells = rows[i].getElementsByTagName('td'); 
+                
+                for (let j = 0; j < cells.length; j++) {
+                    const cellText = cells[j].textContent || cells[j].innerText;
+                    if (cellText.toUpperCase().indexOf(filter) > -1) {
+                        displayRow = true;
+                        break; 
+                    }
+                }
+
+                if (displayRow) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+
+
+        // --- Attach Navigation Event Listeners ---
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(event) {
+                const pageId = this.getAttribute('data-page');
+                
+                if (isEditing && pageId !== 'logout') {
+                    event.preventDefault(); 
+                    alert('Please save or cancel your profile changes before navigating.');
+                    return;
+                }
+                
+                if (pageId !== 'logout') {
+                    event.preventDefault(); 
+                    showPage(pageId);
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
